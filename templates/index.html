@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Efficient Box Net Cutter</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+        
+        .section {
+            margin-bottom: 30px;
+        }
+        
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #444;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+        }
+        
+        input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-calculate {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-calculate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-calculate:active {
+            transform: translateY(0);
+        }
+        
+        .btn-clear {
+            background: #f0f0f0;
+            color: #666;
+        }
+        
+        .btn-clear:hover {
+            background: #e0e0e0;
+        }
+        
+        .result-section {
+            background: #f9f9f9;
+            border-radius: 10px;
+            padding: 20px;
+            display: none;
+        }
+        
+        .result-section.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .result-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .result-value {
+            font-size: 48px;
+            font-weight: bold;
+            color: #764ba2;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .details {
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #667eea;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #555;
+        }
+        
+        .detail-item {
+            margin-bottom: 10px;
+        }
+        
+        .detail-label {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            border-left: 4px solid #c33;
+            display: none;
+        }
+        
+        .error.show {
+            display: block;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            color: #667eea;
+            font-weight: 600;
+        }
+        
+        .loading.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📦 Efficient Box Net Cutter</h1>
+        
+        <div class="error" id="errorMessage"></div>
+        
+        <form id="calculatorForm">
+            <!-- Sheet Dimensions Section -->
+            <div class="section">
+                <div class="section-title">Sheet Dimensions</div>
+                <div class="form-group">
+                    <label for="sheetLength">Length (mm)</label>
+                    <input type="number" id="sheetLength" name="sheet_length" value="100" min="0" step="0.1" required>
+                </div>
+                <div class="form-group">
+                    <label for="sheetWidth">Width (mm)</label>
+                    <input type="number" id="sheetWidth" name="sheet_width" value="100" min="0" step="0.1" required>
+                </div>
+            </div>
+            
+            <!-- Box Dimensions Section -->
+            <div class="section">
+                <div class="section-title">Box Dimensions</div>
+                <div class="form-group">
+                    <label for="boxLength">Length (mm)</label>
+                    <input type="number" id="boxLength" name="box_length" value="20" min="0" step="0.1" required>
+                </div>
+                <div class="form-group">
+                    <label for="boxWidth">Width (mm)</label>
+                    <input type="number" id="boxWidth" name="box_width" value="10" min="0" step="0.1" required>
+                </div>
+                <div class="form-group">
+                    <label for="boxHeight">Height (mm)</label>
+                    <input type="number" id="boxHeight" name="box_height" value="5" min="0" step="0.1" required>
+                </div>
+            </div>
+            
+            <!-- Buttons -->
+            <div class="button-group">
+                <button type="submit" class="btn-calculate">Calculate</button>
+                <button type="reset" class="btn-clear">Clear</button>
+            </div>
+        </form>
+        
+        <div class="loading" id="loading">Calculating...</div>
+        
+        <!-- Results Section -->
+        <div class="result-section" id="resultSection">
+            <div class="result-title">Cross-Shaped Nets</div>
+            <div class="result-value" id="totalNets">0</div>
+            <div class="details">
+                <div class="detail-item">
+                    <span class="detail-label">Net Dimensions:</span><br>
+                    Length: <span id="netLength">0</span> mm | Width: <span id="netWidth">0</span> mm
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Nets per Sheet:</span><br>
+                    Along Length: <span id="netsAlongLength">0</span> | Along Width: <span id="netsAlongWidth">0</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">Summary:</span><br>
+                    Sheet: <span id="summarySheet">0 × 0</span> mm<br>
+                    Box: <span id="summaryBox">0 × 0 × 0</span> mm<br>
+                    Total Boxes: <span id="summaryBoxes">0</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const form = document.getElementById('calculatorForm');
+        const resultSection = document.getElementById('resultSection');
+        const errorMessage = document.getElementById('errorMessage');
+        const loading = document.getElementById('loading');
+        
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // Clear previous error
+            errorMessage.classList.remove('show');
+            errorMessage.textContent = '';
+            
+            // Show loading
+            loading.classList.add('show');
+            resultSection.classList.remove('show');
+            
+            try {
+                const formData = new FormData(form);
+                const data = {
+                    sheet_length: parseFloat(formData.get('sheet_length')),
+                    sheet_width: parseFloat(formData.get('sheet_width')),
+                    box_length: parseFloat(formData.get('box_length')),
+                    box_width: parseFloat(formData.get('box_width')),
+                    box_height: parseFloat(formData.get('box_height'))
+                };
+                
+                const response = await fetch('/calculate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                loading.classList.remove('show');
+                
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error || 'An error occurred');
+                }
+                
+                const result = await response.json();
+                
+                // Update results
+                document.getElementById('totalNets').textContent = result.total_nets;
+                document.getElementById('netLength').textContent = result.net_length.toFixed(2);
+                document.getElementById('netWidth').textContent = result.net_width.toFixed(2);
+                document.getElementById('netsAlongLength').textContent = result.nets_along_length;
+                document.getElementById('netsAlongWidth').textContent = result.nets_along_width;
+                document.getElementById('summarySheet').textContent = 
+                    `${result.sheet_length.toFixed(2)} × ${result.sheet_width.toFixed(2)}`;
+                document.getElementById('summaryBox').textContent = 
+                    `${result.box_length.toFixed(2)} × ${result.box_width.toFixed(2)} × ${result.box_height.toFixed(2)}`;
+                document.getElementById('summaryBoxes').textContent = result.total_nets;
+                
+                resultSection.classList.add('show');
+            } catch (error) {
+                loading.classList.remove('show');
+                errorMessage.textContent = error.message;
+                errorMessage.classList.add('show');
+            }
+        });
+    </script>
+</body>
+</html>
